@@ -87,6 +87,7 @@ Reported separately from the score, from criterion 01: the level the system is a
 ```
 
 - `checks` maps check ID to verdict. Reviewer agents list every check. `"rest"` (`"pass"`, `"na"` or `"unknown"`) is a shorthand for files written or merged by hand: it states the verdict for every check not listed, and is used in the sample.
+- `verification`: `{ "rounds": 2, "clean": true, "open": [] }`, written by the orchestrator after the verification loop ([verifier-prompt.md](verifier-prompt.md)). A finding still in dispute when the loop stops carries `"verified": false`. The reports show the rounds and flag unverified findings; if `verification` is missing, or not clean, the reports say so.
 - Optional fields: `reviewedOn` (date shown in the report); per criterion `measures`, `unknowns` and `note`; per finding `owner`, `confidence` and `placement` — `{ "behaviour": "…", "now": "…", "belongs": "…" }` for anything the [placement test](placement-test.md) says is in the wrong place. Criterion `need` reports `measures.complexity_level`, `measures.should_be` and `measures.complexity_verdict`.
 - `applicable: false` (with a `note` saying why) removes a whole criterion from the score and from coverage. It must be `true` or `false`, and a criterion marked `false` may not carry findings or verdicts other than `na`; the scorer rejects both.
 - A criterion that could not be reviewed is left out of `reviewed`; the script reports it as not reviewed and counts it as nothing assessed.

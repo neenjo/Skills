@@ -137,7 +137,13 @@ function score(results, criteria) {
   const weightOf = Object.fromEntries(criteria.map(c => [c.key, c.weight]));
   allFindings.sort((a, b) => order[a.severity] - order[b.severity] || weightOf[b.criterion] - weightOf[a.criterion]);
   const m = isObj((byKey.need || {}).measures) ? byKey.need.measures : {};
-  return { system: text(results.system), reviewedOn: text(results.reviewedOn), riskTier: tier, overall, grade, cap, capped, capReason,
+  const v = results.verification;
+  if (v !== undefined && !(isObj(v) && Number.isInteger(v.rounds) && v.rounds >= 0 && typeof v.clean === 'boolean')) errors.push('"verification" needs a whole number of rounds and clean set to true or false');
+  const unverified = allFindings.filter(f => f.verified === false).map(f => f.id);
+  const verification = isObj(v) ? { rounds: v.rounds, clean: v.clean === true && !unverified.length, open: [...new Set([...(Array.isArray(v.open) ? v.open.filter(str) : []), ...unverified])] } : null;
+  if (!verification) warnings.push('no verification record: findings were not confirmed by verifier agents');
+  else if (!verification.clean) warnings.push(`verification did not finish clean after ${verification.rounds} round${verification.rounds === 1 ? '' : 's'}`);
+  return { system: text(results.system), reviewedOn: text(results.reviewedOn), riskTier: tier, verification, overall, grade, cap, capped, capReason,
     provisional: coverage < PROVISIONAL_BELOW, coverage,
     complexity: { level: text(m.complexity_level), shouldBe: text(m.should_be), verdict: text(m.complexity_verdict) },
     counts: { critical: criticals, warning: allFindings.filter(f => f.severity === 'warning').length, info: allFindings.filter(f => f.severity === 'info').length },
@@ -155,13 +161,14 @@ function markdown(s) {
   L.push(`**Risk tier:** ${s.riskTier} · **Coverage:** ${s.coverage}% of relevant checks assessed, by weight · **Findings:** ${s.counts.critical} critical, ${s.counts.warning} warning, ${s.counts.info} info`);
   if (s.complexity.verdict) L.push(`**Complexity:** ${md(s.complexity.level) || 'not stated'} → ${md(s.complexity.shouldBe) || 'not stated'} (${md(s.complexity.verdict)})`);
   if (s.reviewedOn) L.push(`**Reviewed:** ${md(s.reviewedOn)}`);
+  L.push(`**Verification:** ${!s.verification ? 'not recorded; findings are unverified' : `${s.verification.rounds} round${s.verification.rounds === 1 ? '' : 's'}, ${s.verification.clean ? 'last round clean' : `not clean; still unverified: ${s.verification.open.map(md).join(', ') || 'not listed'}`}`}`);
   L.push('', '| # | Criterion | Weight | Verdict | Score | Checks passed | Findings |', '|---|---|---|---|---|---|---|');
   for (const c of s.criteria)
     L.push(`| ${c.num} | ${c.title} | ${c.weight} | ${LABEL[c.status]} | ${c.score === undefined ? '–' : c.score} | ${c.assessed ? `${c.passed} of ${c.assessed}` : '–'} | ${c.findings === undefined ? '–' : c.findings} |`);
   L.push('', '## Findings, most important first', '');
   if (!s.findings.length) L.push('None.', '');
   for (const f of s.findings) {
-    L.push(`### ${md(f.id)} · ${f.severity[0].toUpperCase() + f.severity.slice(1)} · ${md(f.title)}`);
+    L.push(`### ${md(f.id)} · ${f.severity[0].toUpperCase() + f.severity.slice(1)}${f.verified === false ? ' · UNVERIFIED' : ''} · ${md(f.title)}`);
     L.push(`*${f.criterionTitle}, check ${f.check}${f.owner ? ` · owner: ${md(f.owner)}` : ''}*`, '');
     if (f.what) L.push(`**What:** ${md(f.what)}`, '');
     if (f.impact) L.push(`**Impact:** ${md(f.impact)}`, '');

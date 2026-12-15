@@ -98,7 +98,7 @@ for (const bad of [null, [], 'x', 3]) ok(score(bad, criteria).errors.length > 0,
 const empty = score({ system: 'x', riskTier: 'low', reviewed: [] }, criteria);
 ok(empty.overall === null && empty.grade === null && empty.errors.length === 0, 'an empty review should give no score and no crash');
 ok(good.criteria.filter(c => c.critical).every(c => c.score <= 50), 'a criterion with a critical finding must score at most 50');
-const clean = { system: 'x', riskTier: 'low', reviewed: criteria.map(c => ({ criterion: c.key, applicable: true, checks: {}, rest: 'pass', findings: [] })) };
+const clean = { system: 'x', riskTier: 'low', verification: { rounds: 1, clean: true }, reviewed: criteria.map(c => ({ criterion: c.key, applicable: true, checks: {}, rest: 'pass', findings: [] })) };
 const best = score(clean, criteria);
 ok(best.overall === 100 && best.grade === 'A' && !best.capped, 'an all-pass review should score 100, grade A');
 const oneCrit = JSON.parse(JSON.stringify(clean));
@@ -126,6 +126,10 @@ const page = require('./build-report.js').build(Object.assign(JSON.parse(JSON.st
 ok(nasty.errors.length === 0 && page.split('</script>').length === template.split('</script>').length && !page.includes('<b>x</b>'), 'built page must not let data close the script element or add markup');
 const mdOut = require('./score.js').markdown(mk(r => { r.system = '<b>x</b>\n# y | z'; }));
 ok(!mdOut.includes('<b>') && mdOut.split('\n')[0].endsWith('# y \\| z'), 'markdown report must neutralise markup in values');
+mustFail('verification of the wrong shape', r => { r.verification = { rounds: 'two' }; });
+ok(mk(r => { delete r.verification; }).warnings.some(w => /no verification record/.test(w)), 'a review with no verification record must carry a warning');
+const disputed = mk(r => { Object.assign(r.reviewed[0], { checks: { 'NEED-1': 'wrong' }, findings: [{ id: 'F', check: 'NEED-1', severity: 'warning', title: 't', evidence: 'e', fix: 'f', verified: false }] }); });
+ok(disputed.verification.clean === false && disputed.verification.open.includes('F'), 'an unverified finding must make verification not clean');
 
 if (problems.length) { console.error(`${problems.length} problem(s):\n` + problems.map(p => '- ' + p).join('\n')); process.exit(1); }
 console.log(`OK: ${criteria.length} criteria, ${criteria.reduce((a, c) => a + c.checks.length, 0)} checks, weights total ${total}; links, sources and scorer tests pass.`);

@@ -109,7 +109,7 @@ List every check ID from the file under `checks`. Finding ids use your checks' p
 - Give each reviewer only this brief, its own criterion file and the inventory path, to keep its context small.
 - A criterion whose reviewer failed twice is left out of `reviewed` altogether; the scorer then reports it as not reviewed and lowers coverage.
 - `refer_to` lines: if the owning reviewer already has a finding for the same file and line, discard the line. Otherwise verify only those that would be Critical or Warning, add each as a finding under the owning criterion with the next free id for that prefix, choose the check it belongs to from that criterion's file if the line does not name one, and set that check to `needs_work` or `wrong`.
-- Verification (step 4 of the process) is done by the orchestrator or by one separate verifier agent that is given the findings and the files, not the reviewers' reasoning. When verification changes a finding, keep the file consistent:
+- Verification (step 4 of the process) is done by separate verifier sub-agents, one per criterion, in repeated rounds until a round is clean; see [verifier-prompt.md](verifier-prompt.md). Verifiers are given the claims and the files, not the reviewers' reasoning. When verification changes a finding, keep the file consistent:
   - Dropping the last finding of a check: set that check to `pass` if the evidence shows the condition is met, otherwise `unknown` with the reason under `unknowns`.
   - Same defect reported by two criteria: the owner in the map keeps the full finding. The other keeps its check verdict and a one-line Info finding naming the kept finding's id.
 - `rest`, `reviewedOn` and the results-file layout are described in [scoring.md](scoring.md).

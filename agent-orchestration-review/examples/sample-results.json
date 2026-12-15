@@ -1,6 +1,12 @@
 {
   "system": "support-triage-agent (made-up sample)",
   "riskTier": "medium",
+  "reviewedOn": "15 December 2026",
+  "verification": {
+    "rounds": 2,
+    "clean": true,
+    "open": []
+  },
   "reviewed": [
     {
       "criterion": "need",
@@ -667,6 +673,5 @@
         }
       ]
     }
-  ],
-  "reviewedOn": "15 December 2026"
+  ]
 }

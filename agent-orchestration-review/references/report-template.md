@@ -12,6 +12,7 @@ Lead with the verdict. Plain language first; evidence and technical detail after
 
 {Two or three sentences: is the orchestration sound, what is the single biggest problem, and what happens if it is not fixed.}
 
+**Verification:** {n} rounds, {clean / not clean: list what is still unverified}
 **Score:** {n} / 100 · **Grade:** {A–E} {cap note} · **Risk tier:** {low / medium / high} · **Coverage:** {n}% {"provisional" if under 70%}
 **Complexity:** {level it is at} → {level it should be at}: {under-built / right-sized / over-built}
 

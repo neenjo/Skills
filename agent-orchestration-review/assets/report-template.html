@@ -228,6 +228,9 @@ const facts=[[D.overall==null?'n/a':`${num(D.overall)} / 100`,'overall score'],
   [num(counts.critical),'critical'],[num(counts.warning),num(counts.warning)===1?'warning':'warnings'],[num(counts.info),'info only'],
   [cap(D.riskTier)||'–','risk tier',TIER[D.riskTier]],
   [D.coverage==null?'n/a':`${num(D.coverage)}%`,D.provisional?'of relevant checks assessed (provisional)':'of relevant checks assessed']];
+const V=D.verification;
+facts.push(!V?['Not verified','verification','No verifier agents confirmed these findings']:
+  [`${num(V.rounds)} ${num(V.rounds)===1?'round':'rounds'}`,V.clean?'of verification, last one clean':'of verification, not clean',V.clean?'':`Still unverified: ${(V.open||[]).join(', ')||'not listed'}`]);
 if(D.complexity?.verdict)facts.push([cap(D.complexity.verdict),D.complexity.level?`complexity: ${D.complexity.level}`:'complexity',
   D.complexity.shouldBe?`Should be: ${D.complexity.shouldBe}`:'']);
 $('#facts').innerHTML=facts.map(([b,l,t])=>`<div><b>${esc(b)}</b>${esc(l)}${t?`<small>${esc(t)}</small>`:''}</div>`).join('');
@@ -278,7 +281,7 @@ function render(focus){
     (state.area!=='all'?` · ${(D.criteria.find(c=>c.key===state.area)||{}).title||''}`:'')+(state.sev!=='all'?` · ${SEV[state.sev]} only`:'')+(state.q.trim()?` · matching “${state.q.trim()}”`:'');
   $('#list').innerHTML=rows.length?rows.map(f=>{const sel=f.id===state.sel;return `<li class="${sel?'sel':''}">
     <button class="row" data-id="${esc(f.id)}" aria-expanded="${sel}">
-      <span class="tag ${f.severity}">${SEV[f.severity]}</span><b>${esc(f.title)}</b><span class="where">${esc(f.criterionTitle)}<span class="tech"> · ${esc(f.id)}</span></span></button>
+      <span class="tag ${f.severity}">${SEV[f.severity]}</span><b>${f.verified===false?'Unverified: ':''}${esc(f.title)}</b><span class="where">${esc(f.criterionTitle)}<span class="tech"> · ${esc(f.id)}</span></span></button>
     <div class="det"${sel?'':' hidden'}>
       <div><h3>What is happening</h3><p>${esc(f.what||'Not described.')}</p></div>
       <div><h3>Who or what is affected</h3><p>${esc(f.impact||'Not described.')}</p>${f.owner?`<h3 style="margin-top:12px">Who should act</h3><p>${esc(f.owner)}</p>`:''}</div>

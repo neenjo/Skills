@@ -5,9 +5,9 @@ description: Review whether an agentic AI system is orchestrated correctly, agai
 
 # Agent orchestration review
 
-Reviews an agentic system the way an architecture board would: sixteen criteria, each judged by its own reviewer agent from its own criterion file, then verified and scored by deterministic code.
+Reviews an agentic system the way an architecture board would: sixteen criteria, each judged by its own reviewer agent from its own criterion file. Every claim is then checked by separate verifier agents, round after round, until a round finds nothing to correct; only then is it scored, by deterministic code.
 
-The review system follows the rules it enforces: one orchestrator, a **concurrent fan-out** of read-only specialist reviewers (no shared mutable state), fixed limits on retries, verification of each agent's output before it is used, and scoring done in code rather than by a model.
+The review system follows the rules it enforces: one orchestrator, a **concurrent fan-out** of read-only specialist reviewers (no shared mutable state), fixed limits on retries and verification rounds, verification of each agent's output before it is used, and scoring done in code rather than by a model.
 
 ## Inputs
 
@@ -25,12 +25,12 @@ Ask for (or locate) what exists; review whatever is available and record what wa
 1. **Scope.** State in two lines what the system is for. Keep all review output in a `review/` folder in your working directory, outside the system under review.
 2. **Build the evidence pack once.** Write `review/inventory.md`: agents and their jobs, orchestration graph, each prompt with its size in tokens (characters ÷ 4 is acceptable when no tokenizer is to hand; label it "estimate"), every tool (name, description, parameters, who can call it), skills, knowledge sources, state stores, models per step, identity and permissions, and any measured data (runs, failures, tool calls per run, context size). Reviewers read this instead of rediscovering it. Then set the **risk tier** from the tools' side effects and the data handled (see [references/scoring.md](references/scoring.md)); if it is unclear, use the higher tier and say so.
 3. **Fan out: one reviewer per criterion, in parallel.** Read each "Applies" line in [criteria/](criteria/) against the inventory and record any criterion that does not apply as `applicable: false` with the reason; start no reviewer for it. For each criterion that applies, start a read-only sub-agent with the brief in [references/reviewer-prompt.md](references/reviewer-prompt.md), that one criterion file, and the inventory. Each returns JSON in the schema given there. Reviewers never edit the system under review.
-4. **Verify.** For every Critical or Warning finding, open the cited file and line or metric and confirm it says what the finding claims. Also spot-check two `pass` verdicts per criterion. Drop or downgrade anything unsupported, and follow up the reviewers' `refer_to` lines. When a finding is dropped, moved or merged, change the check verdicts to match, as the orchestrator notes in the reviewer brief describe.
+4. **Verify with sub-agents, and repeat until clean.** Start one verifier sub-agent per reviewed criterion, in parallel, with the brief in [references/verifier-prompt.md](references/verifier-prompt.md). A verifier is never the agent that produced the claims. Every finding of every severity, every `pass` verdict, every number and every unknown is checked against the file, line or metric it rests on; nothing is sampled. Apply the corrections, follow up the reviewers' `refer_to` lines, and change check verdicts to match. Then verify whatever changed, with fresh verifiers. Repeat until a round returns nothing but "confirmed". Stop at five rounds: anything still in dispute is marked unverified and reported as such, never presented as fact.
 5. **Score in code.** Save the verified results as `review/results.json` and run `node scripts/score.js review/results.json`. Do not compute scores by hand or by model. If the script reports inconsistencies, fix the file and re-run, at most twice; then report what is still inconsistent and stop.
 6. **Report.** Fill [references/report-template.md](references/report-template.md): verdict and grade first, the top fixes in order, then the scorecard and findings. Plain language first, evidence second.
 7. **Show it, when asked.** If the user wants to see the results, asks what is lacking, or asks for a dashboard, page or interface, run `node scripts/build-report.js review/results.json review/report.html` and give them that file (or publish it where the harness hosts pages). Do not hand-write the page.
 
-One pass only. If a reviewer returns malformed output, re-run that reviewer once; if it fails again, leave that criterion out of the results (the scorer reports it as not reviewed and lowers coverage) and say so.
+The review itself is one pass per criterion; only verification repeats. If a reviewer returns malformed output, re-run that reviewer once; if it fails again, leave that criterion out of the results (the scorer reports it as not reviewed and lowers coverage) and say so.
 
 ## The interactive report
 
@@ -80,11 +80,12 @@ Details and weights: [references/scoring.md](references/scoring.md).
 
 ## Running on harnesses without sub-agents
 
-Run the criteria one after another in the same session, reading one criterion file at a time and writing its JSON before moving on. To cut cost, **quick mode** groups them into six passes: design (01–03), prompts and placement (04–06), tools and context (07–08, 15), platform and reliability (09–10), safety (11–12), operations (13–14, 16). Each pass still writes one JSON object per criterion.
+Run the criteria one after another in the same session, reading one criterion file at a time and writing its JSON before moving on. Verification is then a separate pass that re-opens every cited source, repeated until clean under the same five-round ceiling. To cut cost, **quick mode** groups them into six passes: design (01–03), prompts and placement (04–06), tools and context (07–08, 15), platform and reliability (09–10), safety (11–12), operations (13–14, 16). Each pass still writes one JSON object per criterion.
 
 ## Honesty rules
 
 - A control that is absent from the files supplied is "Wrong". A check that cannot be judged because the evidence was not supplied is "Unknown" with a note saying what was missing, never a guessed Pass. Unknown checks lower coverage, and below 70% coverage the grade is marked provisional.
+- No claim reaches the report unverified without being labelled so. The report states how many verification rounds ran and whether the last one was clean.
 - Numbers quoted in findings come from the system's files or traces. A figure worked out during the review is labelled "estimate"; anything else is "not measured".
 - Thresholds marked "guide" in the criterion files are Microsoft recommendations or this skill's inference, not hard limits; say so when citing them. "Platform limit" marks a value the platform enforces.
 - Sources and their confirmation status: [references/sources.md](references/sources.md).

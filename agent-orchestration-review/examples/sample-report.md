@@ -4,6 +4,7 @@
 **Risk tier:** medium · **Coverage:** 96% of relevant checks assessed, by weight · **Findings:** 7 critical, 19 warning, 7 info
 **Complexity:** multi-agent (3 agents) → multi-agent (right-sized)
 **Reviewed:** 15 December 2026
+**Verification:** 2 rounds, last round clean
 
 | # | Criterion | Weight | Verdict | Score | Checks passed | Findings |
 |---|---|---|---|---|---|---|
