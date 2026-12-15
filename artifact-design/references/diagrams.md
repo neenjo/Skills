@@ -15,7 +15,8 @@ Hand-author `<svg>` with `rect`, `circle`, `line`, `path`, `text`. No libraries.
 
 ```html
 <figure>
-  <svg viewBox="0 0 640 180" role="img" aria-label="Writes go through the queue; the reader polls it every 30 seconds" style="max-width:100%;height:auto;color:var(--ink)">
+ <div class="scroll">
+  <svg viewBox="0 0 640 180" width="640" height="180" role="img" aria-label="The order queue is the new hop: the API writer writes to it and the billing reader polls it every 30 seconds, so the writer no longer calls billing directly" style="max-width:none;color:var(--ink)">
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0 0L10 5L0 10z" fill="currentColor"/>
@@ -36,18 +37,18 @@ Hand-author `<svg>` with `rect`, `circle`, `line`, `path`, `text`. No libraries.
       <text x="435" y="80">polls / 30s</text>
     </g>
   </svg>
-  <figcaption>The queue (accent) is the new hop: the writer no longer calls billing directly.</figcaption>
+ </div>
+  <figcaption>The order queue (thicker outline) is the new hop: the writer no longer calls billing directly.</figcaption>
 </figure>
 ```
 
 Rules:
 
-- Size by `viewBox`, scale with CSS. Wide flows read left→right; layered stacks top→bottom.
+- Size by `viewBox`. A diagram with text keeps its drawn size (`width` and `height` set, `max-width:none`) inside an `overflow-x:auto` wrapper, so labels stay readable on a phone instead of shrinking with the picture. Only text-free drawings scale with `max-width:100%;height:auto`. Wide flows read left→right; layered stacks top→bottom.
 - `currentColor` for strokes, text and arrowheads so both themes work; one literal hue for the element under discussion.
 - Arrowheads are `<marker>`s or small polygons, never images.
-- Text ~11–13px at drawn scale, a word or three; explanations go in the `<figcaption>`.
+- Text 13px or larger at the size it is displayed, a word or three; explanations go in the `<figcaption>`.
 - Align to a grid — shared baselines and even gaps are what make it look deliberate.
-- One figure, one claim: `<figure>` + `<figcaption>`, and `role="img"` + `aria-label` with the same claim.
+- One figure, one claim: `<figure>` + `<figcaption>`, and `role="img"` + `aria-label` stating the same claim in words that do not depend on seeing the picture.
 - Self-contained: no `<script>`, `<style>` or `<foreignObject>` inside the SVG.
 - Long decorative path data means you want a real graphics tool — simplify instead.
-- Wide diagrams sit in an `overflow-x:auto` wrapper on phones.

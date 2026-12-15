@@ -1,6 +1,10 @@
 # Fallback style cards
 
-Use these **only** when the subject has no look of its own — technology, business, money, data, office work (companies being compared don't count as having a look). Take the first card's type, ground and colours as written; move to the next only if the first can't carry the content.
+Use these **only** when the subject has no look of its own — technology, business, money, data, office work. (Comparing named companies does not give the page a look: do not borrow their brand colours.)
+
+Pick the card whose layout matches the page's main graphic: a table → 1, mostly text with small panels → 2, one big chart → 3, a single scale or measurement → 4, a grid or heat map → 5. When two fit, take the lower number. Use its type, ground and colours as written.
+
+Card accents are for marks, rules and large type. Several are too light for body-size text on their ground (for example card 3's vermilion on white and card 4's orange on aluminium), so set small text in the ink colour and check any coloured text for 4.5:1 contrast. Where a card gives only a night ground, use a near-white ink and lift the accent until it passes on that ground.
 
 Anything with its own world (a sport, a food, a place, a hobby), a named mood, a brand or a design system ignores these cards entirely.
 
@@ -26,7 +30,7 @@ Anything with its own world (a sport, a food, a place, a hobby), a named mood, a
 
 ## 5. Weather chart
 - **Type:** Red Hat Display 800 + Red Hat Text.
-- **Colour:** navy `#0b1433` ground in both themes; data scale `#3b4fd8 → #4fc1c6 → #f7e463 → #e8452c`.
+- **Colour:** navy `#0b1433` ground in both themes, white text; the colours appear only as the data scale, never as text or trim: `#3b4fd8 → #4fc1c6 → #f7e463 → #e8452c`.
 - **Layout:** full-bleed field of colour-coded cells or contour lines; legend as one long bar.
 
 ## Deriving a palette from a subject (when no card applies)

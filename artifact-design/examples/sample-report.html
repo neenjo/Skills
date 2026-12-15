@@ -6,15 +6,15 @@
 <title>Half-year freight costs</title>
 <meta name="description" content="A one-page freight cost report comparing two quarters across five interstate routes. It leads with the finding, three key figures and a large ruled table with change bars, followed by a monthly trend line and the recommended next step. Stone, black and brick colours with a newspaper-like grotesk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);
   --ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5e5952,#a39d94);
-  --line:light-dark(#cfcac2,#38332e);--accent:light-dark(#c8371e,#e2553a);--good:light-dark(#141210,#ece8e2)}
+  --line:light-dark(#cfcac2,#38332e);--accent:light-dark(#c8371e,#e2553a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-weight:700;line-height:1.05;margin:0 0 .35em;letter-spacing:-.01em}
 h1{font-size:clamp(32px,5.2vw,52px);max-width:18ch}
@@ -25,12 +25,13 @@ p{margin:0 0 1em;max-width:66ch}
 .note{font-size:13px;color:var(--mute)}
 .lede{font-size:18px;color:var(--mute);max-width:56ch}
 
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-block:2px solid var(--ink);margin:28px 0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:2px solid var(--ink);margin:28px 0}
 .figs div{padding:16px 16px 16px 0}
 .figs div+div{border-left:1px solid var(--line);padding-left:16px}
 .figs b{display:block;font-size:clamp(30px,4vw,44px);line-height:1.05}
 .figs span{color:var(--mute);font-size:14px}
-.figs em{font-style:normal;color:var(--accent);font-weight:500}
+.figs em{font-style:normal;color:var(--ink);font-weight:700}
+@media(max-width:700px){.figs{grid-template-columns:minmax(0,1fr)}.figs div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}}
 
 .sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:clamp(20px,3vw,48px);align-items:start}
 @media(max-width:860px){.sheet{grid-template-columns:minmax(0,1fr)}}
@@ -43,9 +44,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .chg{display:flex;align-items:center;gap:10px}
 .chg i{display:block;height:10px;background:var(--ink)}
 .chg i.up{background:var(--accent)}
-.chg s{text-decoration:none;flex:none;width:4.2em;text-align:right}
+.chg .v{flex:none;width:4.2em;text-align:right}
 .chg .track{flex:1;display:flex;justify-content:flex-end}
-.verdict{border-top:6px solid var(--accent);padding-top:14px}
+.verdict{border-top:2px solid var(--ink);padding-top:14px}
 .verdict h2{font-size:22px}
 
 #trend{width:100%;height:240px;display:block;color:var(--ink)}
@@ -55,10 +56,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 footer{border-top:1px solid var(--line)}
 
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
-.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td.n{text-align:start}
+.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}
 .stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mute)}.stack td:empty{display:none}
 .stack tfoot tr{border-top:2px solid var(--ink)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line)}
   <h1>Freight costs fell 7.3% after the Melbourne–Sydney rail switch</h1>
   <p class="lede">October–December 2025 against July–September. Four of five routes got cheaper; Perth–Adelaide is the one to fix next.</p>
 
-  <div class="figs" id="figs">
+  <div class="figs">
     <div><b>$1.165M</b><span>Q4 freight spend · <em>−$92k</em> on Q3</span></div>
     <div><b>$125.00</b><span>Cost per pallet · <em>−9.5%</em> on $138.06</span></div>
     <div><b>−14.8%</b><span>Melbourne–Sydney, the rail route</span></div>
@@ -75,30 +75,30 @@ footer{border-top:1px solid var(--line)}
 
   <div class="sheet">
     <div class="panel">
-      <table class="stack" id="routes">
+      <table class="stack" id="routes" aria-label="Freight cost by route, third quarter against fourth quarter">
         <thead><tr><th>Route</th><th class="n">Q3 ($k)</th><th class="n">Q4 ($k)</th><th>Change</th></tr></thead>
         <tbody>
-          <tr><td>Melbourne–Sydney</td><td class="n">412</td><td class="n">351</td><td></td></tr>
-          <tr><td>Brisbane–Sydney</td><td class="n">298</td><td class="n">276</td><td></td></tr>
-          <tr><td>Hobart–Melbourne</td><td class="n">96</td><td class="n">88</td><td></td></tr>
-          <tr><td>Adelaide–Melbourne</td><td class="n">187</td><td class="n">179</td><td></td></tr>
-          <tr><td>Perth–Adelaide</td><td class="n">264</td><td class="n">271</td><td></td></tr>
+          <tr><td data-l="Route">Melbourne–Sydney</td><td class="n" data-l="Q3 ($k)">412</td><td class="n" data-l="Q4 ($k)">351</td><td data-l="Change">−14.8%</td></tr>
+          <tr><td data-l="Route">Brisbane–Sydney</td><td class="n" data-l="Q3 ($k)">298</td><td class="n" data-l="Q4 ($k)">276</td><td data-l="Change">−7.4%</td></tr>
+          <tr><td data-l="Route">Hobart–Melbourne</td><td class="n" data-l="Q3 ($k)">96</td><td class="n" data-l="Q4 ($k)">88</td><td data-l="Change">−8.3%</td></tr>
+          <tr><td data-l="Route">Adelaide–Melbourne</td><td class="n" data-l="Q3 ($k)">187</td><td class="n" data-l="Q4 ($k)">179</td><td data-l="Change">−4.3%</td></tr>
+          <tr><td data-l="Route">Perth–Adelaide</td><td class="n" data-l="Q3 ($k)">264</td><td class="n" data-l="Q4 ($k)">271</td><td data-l="Change">+2.7%</td></tr>
         </tbody>
-        <tfoot><tr><td>All routes</td><td class="n">1,257</td><td class="n">1,165</td><td>−7.3%</td></tr></tfoot>
+        <tfoot><tr><td data-l="Route">All routes</td><td class="n" data-l="Q3 ($k)">1,257</td><td class="n" data-l="Q4 ($k)">1,165</td><td data-l="Change"><span class="chg"><span class="track"></span><span class="v">−7.3%</span></span></td></tr></tfoot>
       </table>
     </div>
     <aside class="verdict">
       <h2>Verdict: extend rail to Perth–Adelaide</h2>
-      <p>The only route that rose (+2.7%) is still road-only. Applying the Melbourne–Sydney saving rate would take about $40k a quarter off it.</p>
+      <p>The only route that rose is still road-only. Applying the Melbourne–Sydney saving rate would take about $40k a quarter off it.</p>
       <p class="note">Sample data for illustration.</p>
     </aside>
   </div>
 </div></header>
 
 <section class="band" style="background:var(--panel)"><div class="wrap">
-  <h2>Spend fell every month after the October switch</h2>
-  <p>Monthly freight spend, all routes, $k. The switch took effect on 1 October.</p>
-  <svg id="trend" role="img" aria-label="Monthly spend fell from 428 thousand dollars in July to 382 thousand in December, dropping faster after October"></svg>
+  <h2>Spend fell faster once the October switch took effect</h2>
+  <p>Monthly freight spend, all routes, $k: July 421, August 419, September 417, then October 398, November 387, December 380. The switch took effect on 1 October.</p>
+  <svg id="trend" role="img" aria-label="Monthly spend drifted down by 2 thousand dollars a month from July to September, then dropped from 417 to 398 thousand in October and reached 380 thousand in December"></svg>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -110,40 +110,37 @@ footer{border-top:1px solid var(--line)}
   </ul>
 </div></section>
 
-<footer class="band"><div class="wrap note">Figures in Australian dollars, excluding GST. Change bars show the percentage change per route; red marks a rise.</div></footer>
+<footer class="band"><div class="wrap note">Figures in Australian dollars, excluding GST. The change column shows the percentage change per route. In the table, red marks the route that rose; in the chart, red marks the months after the switch.</div></footer>
 
 <script>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// change bars in the table, computed from the numbers already in the HTML
+// Change bars, computed from the numbers already in the table. Without script the cells keep their plain percentages.
 const rows=[...document.querySelectorAll('#routes tbody tr')];
 const pct=rows.map(r=>{const a=+r.cells[1].textContent,b=+r.cells[2].textContent;return (b-a)/a*100});
 const max=Math.max(...pct.map(Math.abs));
 rows.forEach((r,i)=>{const p=pct[i];
-  r.cells[3].innerHTML=`<span class="chg"><span class="track"><i class="${p>0?'up':''}" style="width:${(Math.abs(p)/max*100).toFixed(1)}%"></i></span><s>${esc((p>0?'+':'−')+Math.abs(p).toFixed(1)+'%')}</s></span>`});
+  r.cells[3].innerHTML=`<span class="chg"><span class="track"><i class="${p>0?'up':''}" style="width:${(Math.abs(p)/max*100).toFixed(1)}%"></i></span><span class="v">${esc((p>0?'+':'−')+Math.abs(p).toFixed(1)+'%')}</span></span>`});
 
-// label stacked cells on phones
-const stackObs=new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}});
-stackObs.observe(document,{childList:true,subtree:true});
-
-// trend line drawn at real width
-const months=[['Jul',428],['Aug',419],['Sep',410],['Oct',398],['Nov',385],['Dec',382]];
+// Trend line drawn at the element's real width.
+const months=[['Jul',421],['Aug',419],['Sep',417],['Oct',398],['Nov',387],['Dec',380]];
 const svg=document.getElementById('trend');
-function draw(){
-  const w=svg.clientWidth,h=240,pl=8,pr=56,pt=24,pb=32,lo=370,hi=435;
+const draw=()=>{
+  const w=svg.clientWidth;if(!w)return;
+  const h=240,pl=24,pr=24,pt=40,pb=32,lo=370,hi=430;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const x=i=>pl+i*(w-pl-pr)/(months.length-1),y=v=>pt+(hi-v)/(hi-lo)*(h-pt-pb);
   const pts=months.map(([,v],i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
   const sx=x(2.5);
   svg.innerHTML=
-   `<line x1="${sx}" y1="${pt-8}" x2="${sx}" y2="${h-pb}" stroke="var(--line)" stroke-dasharray="4 4"/>`+
-   `<text x="${sx+6}" y="${pt}" font-size="13" fill="var(--mute)">rail switch</text>`+
-   `<polyline points="${pts.slice(0,4).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+
-   `<polyline points="${pts.slice(3).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3.5"/>`+
+   `<line x1="${sx}" y1="${pt-28}" x2="${sx}" y2="${h-pb}" stroke="var(--mute)" stroke-dasharray="4 4"/>`+
+   `<text x="${sx+6}" y="${pt-18}" font-size="13" fill="var(--mute)">rail switch</text>`+
+   `<polyline points="${pts.slice(0,3).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+
+   `<polyline points="${pts.slice(2).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3.5"/>`+
    months.map(([m,v],i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${i>2?'var(--accent)':'currentColor'}"/>`+
-     `<text x="${x(i)}" y="${h-8}" font-size="13" text-anchor="middle" fill="var(--mute)">${esc(m)}</text>`+
-     (i===0||i===months.length-1?`<text x="${x(i)+(i?10:0)}" y="${y(v)-12}" font-size="14" font-weight="700" fill="currentColor" text-anchor="${i?'start':'start'}">${esc('$'+v+'k')}</text>`:'')).join('');
-}
+     `<text x="${x(i)}" y="${y(v)-12}" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">${v}</text>`+
+     `<text x="${x(i)}" y="${h-8}" font-size="13" text-anchor="middle" fill="var(--mute)">${esc(m)}</text>`).join('');
+};
 const trendObs=new ResizeObserver(draw);trendObs.observe(svg);
 }</script>
 </body>
